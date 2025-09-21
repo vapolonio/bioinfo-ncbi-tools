@@ -26,7 +26,7 @@ show_help() {
 genbank-downloader - Download e análise de dados genômicos do NCBI GenBank
 
 USAGE:
-    ./script_victor_apolonio.sh [OPTIONS]
+    ./genbank-downloader.sh [OPTIONS]
 
 OPTIONS:
     -h, --help              Show this help message
@@ -52,10 +52,10 @@ FILE FILTERS:
     -file-suffix <suffix>   File suffix (e.g. _genomic.fna.gz)
 
 EXAMPLES:
-    ./script_victor_apolonio.sh -h
-    ./script_victor_apolonio.sh -v -organism Azospirillum
-    ./script_victor_apolonio.sh -organism Escherichia -outfmt "1,8,20"
-    ./script_victor_apolonio.sh -taxid 511145 --download
+    ./genbank-downloader.sh -h
+    ./genbank-downloader.sh -v -organism Azospirillum
+    ./genbank-downloader.sh -organism Escherichia -outfmt "1,8,20"
+    ./genbank-downloader.sh -taxid 511145 --download
 
 EOF
 }
@@ -211,15 +211,12 @@ perform_downloads() {
     local total=0
     
     while IFS=$'\t' read -r line; do
-        # Pula linhas vazias ou cabeçalho
         if [[ -z "$line" || "$line" =~ ^#.*$ ]]; then
             continue
         fi
         
-        # Extrai o ftp_path (última coluna)
         local ftp_path=$(echo "$line" | awk -F'\t' '{print $NF}')
         
-        # Verifica se é uma URL válida (HTTPS ou FTP)
         if [[ -n "$ftp_path" && ("$ftp_path" =~ ^https:// || "$ftp_path" =~ ^ftp://) ]]; then
             local download_url=$(build_download_url "$ftp_path")
             local filename=$(basename "$download_url")
@@ -229,7 +226,6 @@ perform_downloads() {
             log_verbose "Tentando baixar: $filename"
             echo "Baixando $filename..."
             
-            # Verifica se o arquivo existe antes de tentar baixar
             if wget --spider -q "$download_url" 2>/dev/null; then
                 if wget -q "$download_url" -O "$download_dir/$filename"; then
                     log_verbose "Sucesso: $filename"
